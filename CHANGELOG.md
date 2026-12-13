@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 ## [0.0.6] - A sign-out can revoke every refresh token
 
 - **A sign-out can revoke every refresh token:** `Session.allRefreshTokens()` lists the refresh token of each storage once, so the client can revoke them all before `clear()` removes them. A view started from a launch address does not list the saved login of the browser.
