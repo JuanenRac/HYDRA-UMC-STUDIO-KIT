@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The shared project tool is refreshed:** `doctor` counts a CHANGELOG note written right under the version heading, and the ecosystem release check reports a clear problem when `repositories` is not a list.
 - **The README is regenerated from its source:** the iOS app is listed as SwiftUI in the related repositories, in the eight languages.
 
 - **A coverage workflow with a floor:** the new workflow `Coverage` runs the unit tests with the coverage provider of the test runner over `src/` and fails when the line coverage falls under a floor that only goes up (98.51 before the new tests, 99.75 after them; floor 99.7). New tests cover the `put` and `delete` calls, a token that is not sent to an address that cannot be read, and a `Retry-After` given as a date or as something that is neither a number nor a date.
