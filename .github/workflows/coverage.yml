@@ -1,0 +1,45 @@
+# =============================================================================
+# HYDRA-UMC-STUDIO-KIT - Coverage
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+#
+# Measures the line coverage of the unit tests over src/ and fails when it falls under the floor.
+# The floor only goes up: raise COVERAGE_FLOOR_LINES when the measured value rises.
+# =============================================================================
+name: Coverage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  COVERAGE_FLOOR_LINES: "99.7"
+
+jobs:
+  coverage:
+    name: Line coverage with a floor
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install the dependencies
+        run: npm ci --ignore-scripts
+      - name: Install the coverage provider of the same version as the test runner
+        shell: bash
+        run: |
+          version="$(node -p "require('vitest/package.json').version")"
+          npm install --no-save --ignore-scripts "@vitest/coverage-v8@${version}"
+      - name: Run the tests under coverage and hold the floor
+        run: npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.include='src/**' --coverage.reporter=text --coverage.thresholds.lines="$COVERAGE_FLOOR_LINES"

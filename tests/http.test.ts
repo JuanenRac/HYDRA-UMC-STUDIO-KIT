@@ -208,3 +208,34 @@ describe('describeHttpError', () => {
     expect(describeHttpError(make('parse'), 'en')).toContain('could not be read');
   });
 });
+
+describe('createHttpClient: the other methods, an unreadable address and the form of Retry-After', () => {
+  it('sends PUT and DELETE with their method and the JSON of the call', async () => {
+    const { fetch, calls } = scripted(json({ ok: 1 }));
+    const http = createHttpClient({ fetch });
+    await http.put('/api/x', { a: 1 });
+    await http.delete('/api/x');
+    await http.put('/api/y');
+    expect(calls.map((c) => c.init.method)).toEqual(['PUT', 'DELETE', 'PUT']);
+    expect(calls[0]?.init.body).toBe('{"a":1}');
+    expect(calls[2]?.init.body).toBeUndefined();
+  });
+
+  it('does not send the token to an address that cannot be read', async () => {
+    const { fetch, calls } = scripted(json({}));
+    await createHttpClient({ baseUrl: 'http://cm5:3000', fetch, getToken: () => 'tok' }).get('http://[bad/x');
+    expect((calls[0]?.init.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+
+  it('reads a Retry-After that is a date and ignores one that is neither a number nor a date', async () => {
+    const waitAfter = async (value: string): Promise<number | undefined> => {
+      const { fetch } = scripted(new Response('', { status: 429, headers: { 'retry-after': value } }), json({}));
+      const waits: number[] = [];
+      await createHttpClient({ fetch, sleep: async (ms) => { waits.push(ms); }, retryDelayMs: 100, maxRetryDelayMs: 3000 }).get('/a');
+      return waits[0];
+    };
+    expect(await waitAfter(new Date(Date.now() - 60_000).toUTCString())).toBe(100);
+    expect(await waitAfter(new Date(Date.now() + 10_000_000).toUTCString())).toBe(3000);
+    expect(await waitAfter('soon')).toBe(100);
+  });
+});

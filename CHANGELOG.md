@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A coverage workflow with a floor:** the new workflow `Coverage` runs the unit tests with the coverage provider of the test runner over `src/` and fails when the line coverage falls under a floor that only goes up (98.51 before the new tests, 99.75 after them; floor 99.7). New tests cover the `put` and `delete` calls, a token that is not sent to an address that cannot be read, and a `Retry-After` given as a date or as something that is neither a number nor a date.
+
 - **The shared tool lock no longer names the removed workflow:** `tools/shared_tools.lock.json` drops `dashboard-dispatch.yml`, which is not part of the repository any more.
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
