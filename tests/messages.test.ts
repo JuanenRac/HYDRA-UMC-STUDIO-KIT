@@ -1,3 +1,5 @@
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
 import { describe, expect, it } from 'vitest';
 import { KIT_API_VERSION, LANGUAGES, MESSAGES, kitText, pickLanguage } from '../src/index.js';
 import type { Language, MessageKey } from '../src/index.js';
