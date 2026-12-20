@@ -1,3 +1,5 @@
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
 // Simulation bench: the real client, session and connection history run against a simulated HYDRA-UMC server that signs people in, lets a
 // token expire, answers with bursts of 503, a rate limit, a body that is cut, a server that never answers and a connection that drops.
 // Nothing here is a real server, a real network or a real clock.
