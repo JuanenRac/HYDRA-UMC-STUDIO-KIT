@@ -198,6 +198,12 @@ describe('the limit of the events', () => {
     for (const limit of [1.9, 1, 500, 501, -5, Infinity, -Infinity]) await run.events(limit);
     expect(run.urls).toEqual([1, 1, 500, 500, 1, 500, 1].map((limit) => `/api/connections/events?limit=${limit}`));
   });
+
+  it('asks for the default 50 events when the limit is NaN', async () => {
+    const run = urls();
+    await run.events(Number.NaN);
+    expect(run.urls).toEqual(['/api/connections/events?limit=50']);
+  });
 });
 
 describe('createRecentList at its limits', () => {
@@ -221,6 +227,12 @@ describe('createRecentList at its limits', () => {
     const fractional = createRecentList({ storage: null, key: 'k', max: 2.9 });
     for (const item of ['a', 'b', 'c']) fractional.push(item);
     expect(fractional.get()).toEqual(['c', 'b']);
+  });
+
+  it('falls back to 10 entries when max is NaN', () => {
+    const list = createRecentList({ storage: null, key: 'k', max: Number.NaN });
+    for (let i = 0; i < 30; i += 1) list.push(String(i));
+    expect(list.get()).toHaveLength(10);
   });
 
   it('removing an entry that is not there leaves the list as it was', () => {
