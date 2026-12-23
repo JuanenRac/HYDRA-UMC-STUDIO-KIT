@@ -8,6 +8,14 @@ All notable changes to this project are documented here.
 
 - The name and e-mail of the author are now in the file headers.
 
+### Fixed
+
+- `events(NaN)` asked the server for `limit=NaN`; it now asks for the default 50. A recent list built with `max: NaN` kept every entry without limit; it now keeps the default 10.
+
+### Tests
+
+- New tests pin the exact limits of every preference validator (`finite`, `fraction`, `integerBetween`, `bool`, `shortText`, `oneOf`), odd stored values (null, numbers, texts, arrays), the length and value limits of the connection parsers, the unit changes of `ago` (59 s, 60 s, 59 min, 48 h, a date in the future), the limits of the client header, the limit of the events read and the size limits of the recent list.
+
 ## [0.0.7] - A coverage workflow with a floor that only goes up and no scheduled workflows
 
 - **The shared project tool is refreshed:** `doctor` counts a CHANGELOG note written right under the version heading, and the ecosystem release check reports a clear problem when `repositories` is not a list.

@@ -153,7 +153,7 @@ export function createConnectionsApi(http: HttpClient): {
   }
   return {
     clients: () => load('/api/connections/clients', parseClients),
-    events: (limit = 50) => load(`/api/connections/events?limit=${Math.min(Math.max(Math.trunc(limit), 1), 500)}`, parseEvents),
+    events: (limit = 50) => load(`/api/connections/events?limit=${Number.isNaN(limit) ? 50 : Math.min(Math.max(Math.trunc(limit), 1), 500)}`, parseEvents),
   };
 }
 
@@ -175,7 +175,8 @@ export interface RecentList extends ReadableStore<readonly string[]> {
 }
 
 export function createRecentList(options: RecentListOptions): RecentList {
-  const max = Math.max(1, Math.trunc(options.max ?? 10));
+  const asked = Math.trunc(options.max ?? 10);
+  const max = Number.isNaN(asked) ? 10 : Math.max(1, asked);
   const clean = (value: unknown): string[] => {
     if (!Array.isArray(value)) return [];
     const seen = new Set<string>();
