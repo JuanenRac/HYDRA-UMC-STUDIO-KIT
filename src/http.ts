@@ -165,9 +165,14 @@ function withQuery(path: string, query: RequestOptions['query']): string {
 }
 
 function sameOrigin(full: string, base: string): boolean {
-  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(full)) return true; // a relative address goes to the origin of the page
+  // Compared as a browser would resolve them: `//other.example/x` and `/\\other.example/x` look like paths and go to another server.
+  const page = (globalThis as { location?: { origin?: string } }).location?.origin;
+  const here = page && page !== 'null' ? page : 'http://same-origin.invalid';
+  const absolute = /^[a-z][a-z0-9+.-]*:\/\//i;
+  if (absolute.test(full) && !absolute.test(base)) return false;
   try {
-    return base !== '' && new URL(full).origin === new URL(base).origin;
+    const own = new URL(base || '/', here);
+    return new URL(full, own).origin === own.origin;
   } catch {
     return false;
   }
@@ -278,7 +283,15 @@ export function createHttpClient(options: HttpClientOptions = {}): HttpClient {
         const error = caught instanceof HttpError ? caught : new HttpError({ kind: 'network', method, path: splitPath(path).pathOnly, cause: caught });
         if (error.kind === 'http' && error.status === 401 && options.onUnauthorized && !refreshed) {
           refreshed = true;
-          if (await options.onUnauthorized()) continue;
+          let renewed: boolean;
+          try {
+            renewed = await options.onUnauthorized();
+          } catch (cause) {
+            // the renewal could not be done (no network): that is what failed, not a server that answered "0"
+            if (cause instanceof HttpError) throw cause;
+            throw new HttpError({ kind: 'network', method, path: error.path, attempts: sent, cause });
+          }
+          if (renewed) continue;
         }
         const worthRepeating = error.kind === 'network' || error.kind === 'timeout' || (error.kind === 'http' && error.status !== null && retryStatuses.includes(error.status));
         if (!mayRepeat || !worthRepeating || failures >= maxRetries || request.signal?.aborted) {

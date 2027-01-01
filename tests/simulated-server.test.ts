@@ -320,13 +320,13 @@ describe('the connection history against the simulated server', () => {
 
     r.server.fault = 'cut';
     r.server.faultsLeft = 1;
-    expect(await api.clients()).toEqual({ ok: true, value: [] });
+    expect(await api.clients()).toEqual({ ok: false, failure: 'unreadable' }); // half an answer is not "no connections"
 
     r.server.expire(r.session.readToken() as string);
     r.server.validRefresh.clear();
     const forbidden = await api.clients();
     expect(forbidden.ok).toBe(false);
-    if (!forbidden.ok) expect(forbidden.failure).toBe('forbidden');
+    if (!forbidden.ok) expect(forbidden.failure).toBe('unauthorized'); // 401: the session is over, not a missing permission
   });
 
   it('asks for a limited, clamped number of events', async () => {

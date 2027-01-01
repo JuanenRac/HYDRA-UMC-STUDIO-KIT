@@ -92,9 +92,16 @@ describe('createConnectionsApi', () => {
     expect(await down.clients()).toEqual({ ok: false, failure: 'network' });
   });
 
-  it('reads an answer that is not JSON as an empty list', async () => {
-    const result = await api(200, null, '<html>').api.clients();
-    expect(result).toEqual({ ok: true, value: [] });
+  it('says an answer it cannot read is unreadable, never an empty history', async () => {
+    for (const raw of ['<html>', '', '{"clients":', '{}', '[]', 'null']) {
+      expect(await api(200, null, raw).api.clients()).toEqual({ ok: false, failure: 'unreadable' });
+      expect(await api(200, null, raw).api.events()).toEqual({ ok: false, failure: 'unreadable' });
+    }
+    expect(await api(200, { clients: [] }).api.clients()).toEqual({ ok: true, value: [] });
+  });
+
+  it('tells an expired session (401) from a refusal', async () => {
+    expect(await api(401, {}).api.clients()).toEqual({ ok: false, failure: 'unauthorized', status: 401 });
   });
 });
 

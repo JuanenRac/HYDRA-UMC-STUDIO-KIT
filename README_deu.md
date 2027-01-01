@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlichkeitsprüfung - was heute wirklich läuft:** Sitzung, HTTP-Client, Adressauflösung, Parser des Verbindungsverlaufs, lokale Einstellungen, die Liste der letzten Auswahl, die Rundgänge und die Texte sind echt und getestet (183 Tests bestehen), immer gegen Attrappen von `fetch` und vom Speicher: Noch nichts ist in einem echten Browser oder gegen einen echten HYDRA-UMC-SERVER gelaufen. HYDRA-UMC-STUDIO nutzt das Kit noch nicht, daher verwendet es heute keine Ansicht irgendeines Clients. Die geführten Rundgänge sind neuer Code: Kein Client hat einen Rundgang, der zu ersetzen wäre. Was bisher ausgeliefert wurde, steht in `CHANGELOG.md`.
+**Ehrlichkeitsprüfung - was heute wirklich läuft:** Sitzung, HTTP-Client, Adressauflösung, Parser des Verbindungsverlaufs, lokale Einstellungen, die Liste der letzten Auswahl, die Rundgänge und die Texte sind echt und getestet (183 Tests bestehen), immer gegen Attrappen von `fetch` und vom Speicher: Diese Tests laufen nie in einem echten Browser oder gegen einen echten HYDRA-UMC-SERVER. HYDRA-UMC-STUDIO nutzt das Kit für die Anmeldesitzung, die Adressen, den Verbindungsverlauf, die lokalen Einstellungen und die geführten Rundgänge. Was bisher ausgeliefert wurde, steht in `CHANGELOG.md`.
 
 ---
 
@@ -75,11 +75,11 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 * 🧭 **Rundgänge:** der Zustand eines geführten Rundgangs und welche gesehen wurden; ein Rundgang startet nie von selbst, außer die Anwendung verlangt es, und wird erneut angeboten, wenn seine Version steigt.
 * 🌍 **Acht Sprachen:** die Fehler, die Tasten des Rundgangs und die Namen der Anmeldeereignisse in en, es, de, fr, it, ja, zh und pt (europäisches Portugiesisch).
 
-Das Kit zeichnet nichts: Ein React-Client bindet jeden seiner Speicher mit `useSyncExternalStore(store.subscribe, store.get)`. HYDRA-UMC-STUDIO ist der erste Client, der es nutzen soll, und nutzt es noch nicht; `docs/MIGRATION.md` listet, was es ersetzt und wie jeder Schritt geprüft wird.
+Das Kit zeichnet nichts: Ein React-Client bindet jeden seiner Speicher mit `useSyncExternalStore(store.subscribe, store.get)`. HYDRA-UMC-STUDIO ist der erste Client, der es nutzt; `docs/MIGRATION.md` listet, was es ersetzt und wie jeder Schritt geprüft wird.
 
 ## 🧩 Rolle in HYDRA-UMC
 
-**HYDRA-UMC-STUDIO-KIT** ist der Code, den die Webclients der Familie sonst voneinander kopieren würden: die Anmeldesitzung, der HTTP-Client, der Verbindungsverlauf, die lokalen Einstellungen und die geführten Rundgänge, als TypeScript-Paket ohne Framework und ohne Laufzeitabhängigkeiten. HYDRA-UMC-STUDIO ist der erste Client, der es nutzen soll, und nutzt es noch nicht.
+**HYDRA-UMC-STUDIO-KIT** ist der Code, den die Webclients der Familie sonst voneinander kopieren würden: die Anmeldesitzung, der HTTP-Client, der Verbindungsverlauf, die lokalen Einstellungen und die geführten Rundgänge, als TypeScript-Paket ohne Framework und ohne Laufzeitabhängigkeiten. HYDRA-UMC-STUDIO nutzt es für die Anmeldesitzung, die Adressen, den Verbindungsverlauf, die lokalen Einstellungen und die geführten Rundgänge.
 
 > **Plattform:** Wo dieses README CM5 sagt, ist der Pilotprüfstand gemeint, der heute läuft; die Zielplattform von HYDRA-UMC ist ein NVIDIA Jetson Orin NX 16 GB, ein Entwurf, der weder gebaut noch getestet wurde.
 
@@ -191,7 +191,7 @@ Diese README und die Dokumente des Repositorys gibt es in acht Sprachen: Englisc
 Dieses Projekt ist Teil des HYDRA-UMC-Robotik-Ökosystems desselben Autors (JuanenRac / Electro Hobby 3D). Gut zu wissen, da eine Anfrage eigentlich eines dieser Projekte betreffen könnte statt dieses Repositorys.
 
 **Direkt verwandt**
-- **[HYDRA-UMC-STUDIO](https://github.com/JuanenRac/HYDRA-UMC-STUDIO)** — Web-Steuerpult mit 3D-Echtzeitvisualisierung mehrerer Roboter — der erste Client, der dieses Kit nutzen soll (noch nicht).
+- **[HYDRA-UMC-STUDIO](https://github.com/JuanenRac/HYDRA-UMC-STUDIO)** — Web-Steuerpult mit 3D-Echtzeitvisualisierung mehrerer Roboter — der erste Client dieses Kits.
 - **[HYDRA-UMC-SERVER](https://github.com/JuanenRac/HYDRA-UMC-SERVER)** — das Backend ohne Oberfläche (REST/WebSocket), für das der HTTP-Client und das Lesen des Verbindungsverlaufs geschrieben sind.
 
 **Ebenfalls Teil des Ökosystems**

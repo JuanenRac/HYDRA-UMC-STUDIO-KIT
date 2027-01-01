@@ -53,7 +53,7 @@ export interface ConnectionEvent {
   agent?: string;
 }
 
-export type ConnectionsFailure = 'unsupported' | 'forbidden' | 'network' | 'http';
+export type ConnectionsFailure = 'unsupported' | 'unauthorized' | 'forbidden' | 'unreadable' | 'network' | 'http';
 export type ConnectionsResult<T> = { ok: true; value: T } | { ok: false; failure: ConnectionsFailure; status?: number };
 
 const object = (value: unknown): Record<string, unknown> => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
@@ -138,22 +138,23 @@ export function createConnectionsApi(http: HttpClient): {
   clients(): Promise<ConnectionsResult<ConnectionClient[]>>;
   events(limit?: number): Promise<ConnectionsResult<ConnectionEvent[]>>;
 } {
-  async function load<T>(route: string, parse: (data: unknown) => T): Promise<ConnectionsResult<T>> {
+  async function load<T>(route: string, list: 'clients' | 'events', parse: (data: unknown) => T): Promise<ConnectionsResult<T>> {
     const result = await http.attempt<unknown>(route);
-    if (result.ok) return { ok: true, value: parse(result.value) };
+    // an answer without its list was not read: saying "no connections" would be inventing it
+    if (result.ok) return Array.isArray(object(result.value)[list]) ? { ok: true, value: parse(result.value) } : { ok: false, failure: 'unreadable' };
     const { error } = result;
     if (error.kind === 'http') {
       if (error.status === 404) return { ok: false, failure: 'unsupported' };
-      if (error.status === 401 || error.status === 403) return { ok: false, failure: 'forbidden', status: error.status };
+      if (error.status === 401) return { ok: false, failure: 'unauthorized', status: error.status };
+      if (error.status === 403) return { ok: false, failure: 'forbidden', status: error.status };
       return { ok: false, failure: 'http', ...(error.status !== null ? { status: error.status } : {}) };
     }
-    // a body that is not JSON arrives as an empty list, as before
-    if (error.kind === 'parse') return { ok: true, value: parse({}) };
+    if (error.kind === 'parse') return { ok: false, failure: 'unreadable' };
     return { ok: false, failure: 'network' };
   }
   return {
-    clients: () => load('/api/connections/clients', parseClients),
-    events: (limit = 50) => load(`/api/connections/events?limit=${Number.isNaN(limit) ? 50 : Math.min(Math.max(Math.trunc(limit), 1), 500)}`, parseEvents),
+    clients: () => load('/api/connections/clients', 'clients', parseClients),
+    events: (limit = 50) => load(`/api/connections/events?limit=${Number.isNaN(limit) ? 50 : Math.min(Math.max(Math.trunc(limit), 1), 500)}`, 'events', parseEvents),
   };
 }
 

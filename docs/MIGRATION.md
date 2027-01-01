@@ -6,7 +6,7 @@ GPL-3.0-or-later - see LICENSE
 
 # Migration guide
 
-HYDRA-UMC-STUDIO is the first client meant to consume this kit, and it does not consume it yet: the kit was extracted from the code STUDIO already has, with the same behaviour except where this page says otherwise. ARMOR-STUDIO and URTC-WEB-STUDIO can adopt it later with the same steps; each one keeps its own storage keys and its own texts.
+HYDRA-UMC-STUDIO is the first client of this kit and uses it for its session, addresses, connection history, local preferences and guided tours, so a change here reaches the sign-in of STUDIO. The kit was extracted from the code STUDIO had, with the same behaviour except where this page says otherwise. ARMOR-STUDIO and URTC-WEB-STUDIO can adopt it later with the same steps; each one keeps its own storage keys and its own texts.
 
 ## Before you start
 

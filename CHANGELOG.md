@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Signing out during a token renewal no longer opens the session again:** a renewal that answers after a sign-out or after another login is thrown away.
+- **A login without a refresh token drops the previous one**, so the next renewal cannot change account.
+- **The token no longer reaches another server** through paths such as `//host` or `/\host` with an empty base address.
+- **A renewal that fails for lack of network is an `HttpError` of kind `network`**, not "HTTP 0".
+- **An unreadable connection history is no longer shown as empty:** the result is `unreadable`; `401` is `unauthorized`, apart from `403` `forbidden`. A client that lists every failure value must handle the two new ones.
+- **`allRefreshTokens()` lists everything `clear()` removes**, the saved login included in a view started from a launch address, so it can be revoked.
+- **A browser that refuses to store keeps the session in memory** instead of falling back to the login saved on the device.
+- **`build.bat` fails when installing or compiling fails.**
+
 ## [0.0.8] - Limits of the preferences and a development tool advisory
 
 ### Security
