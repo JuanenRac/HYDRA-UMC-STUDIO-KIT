@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**诚实性检查 - 今天真正能运行的内容：** 会话、HTTP 客户端、地址解析、连接历史解析器、本地偏好设置、最近选择列表、导览和文本都是真实且经过测试的（183 个测试通过），但测试始终使用 `fetch` 和存储的模拟替身：尚未在真实浏览器中或针对真实的 HYDRA-UMC-SERVER 运行过。HYDRA-UMC-STUDIO 目前尚未使用该工具包，因此今天没有任何客户端的界面在用它。导览是全新的代码：没有任何客户端有可替换的导览。已发布的具体内容见 `CHANGELOG.md`。
+**诚实性检查 - 今天真正能运行的内容：** 会话、HTTP 客户端、地址解析、连接历史解析器、本地偏好设置、最近选择列表、导览和文本都是真实且经过测试的（183 个测试通过），但测试始终使用 `fetch` 和存储的模拟替身：这些测试从不在真实浏览器中运行，也不针对真实的 HYDRA-UMC-SERVER。HYDRA-UMC-STUDIO 使用该工具包处理登录会话、地址、连接历史、本地偏好设置和导览。已发布的具体内容见 `CHANGELOG.md`。
 
 ---
 
@@ -75,11 +75,11 @@ GPL-3.0-or-later - see LICENSE
 * 🧭 **导览：** 导览的状态以及哪些已经看过；除非应用程序要求，导览绝不会自动开始，版本提高后会再次提供。
 * 🌍 **八种语言：** 错误信息、导览按钮和登录事件名称，提供 en、es、de、fr、it、ja、zh 和 pt（葡萄牙的葡萄牙语）。
 
-该工具包不绘制任何界面：React 客户端用 `useSyncExternalStore(store.subscribe, store.get)` 绑定其中任意一个存储。HYDRA-UMC-STUDIO 是第一个打算使用它的客户端，目前尚未使用；`docs/MIGRATION.md` 列出了它将替换什么，以及每一步如何检查。
+该工具包不绘制任何界面：React 客户端用 `useSyncExternalStore(store.subscribe, store.get)` 绑定其中任意一个存储。HYDRA-UMC-STUDIO 是第一个使用它的客户端；`docs/MIGRATION.md` 列出了它将替换什么，以及每一步如何检查。
 
 ## 🧩 在 HYDRA-UMC 中的角色
 
-**HYDRA-UMC-STUDIO-KIT** 收纳了本系列 Web 客户端否则会互相复制的代码：登录会话、HTTP 客户端、连接历史、本地偏好设置和导览，作为一个不依赖框架、没有运行时依赖的 TypeScript 包。HYDRA-UMC-STUDIO 是第一个打算使用它的客户端，目前尚未使用。
+**HYDRA-UMC-STUDIO-KIT** 收纳了本系列 Web 客户端否则会互相复制的代码：登录会话、HTTP 客户端、连接历史、本地偏好设置和导览，作为一个不依赖框架、没有运行时依赖的 TypeScript 包。HYDRA-UMC-STUDIO 已将它用于登录会话、地址、连接历史、本地偏好设置和导览。
 
 > **平台：** 本 README 中的 CM5 指的是目前正在运行的试验台；HYDRA-UMC 的目标平台是 NVIDIA Jetson Orin NX 16 GB，这是尚未制造或测试的设计。
 
@@ -191,7 +191,7 @@ HYDRA-UMC-STUDIO-KIT/
 本项目是同一作者(JuanenRac / Electro Hobby 3D)打造的 HYDRA-UMC 机器人生态系统的一部分。值得了解,因为某个请求实际上可能是关于这些项目之一,而非本仓库本身。
 
 **直接相关**
-- **[HYDRA-UMC-STUDIO](https://github.com/JuanenRac/HYDRA-UMC-STUDIO)** — 具备多机器人实时 3D 可视化的 Web 控制面板 ——第一个打算使用该工具包的客户端（目前尚未使用）。
+- **[HYDRA-UMC-STUDIO](https://github.com/JuanenRac/HYDRA-UMC-STUDIO)** — 具备多机器人实时 3D 可视化的 Web 控制面板 ——该工具包的第一个客户端。
 - **[HYDRA-UMC-SERVER](https://github.com/JuanenRac/HYDRA-UMC-SERVER)** — HTTP 客户端和连接历史读取所面向的无界面后端（REST/WebSocket）。
 
 **生态系统中的其他项目**

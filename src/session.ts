@@ -12,6 +12,9 @@
 //   fragment (`#token=`), which a browser never sends to a server and no proxy or access log records. The query form (`?token=`) is a switch that
 //   is OFF by default (`acceptQuery`), because a query reaches server logs; either way the token is removed from the address as soon as it is read.
 // - The refresh token lives in the same storage as the access token it belongs to.
+// - A renewal that answers after a sign-out, or after another login, is thrown away: it must not open the session again.
+// - A storage that refuses a write does not lose the value: it is held in memory for this page, so a limited launch view never falls back to the
+//   login saved on the device.
 
 import { browserStorage, safeGet, safeRemove, safeSet, type StorageLike } from './storage.js';
 import { createStore, type ReadableStore } from './store.js';
@@ -38,6 +41,23 @@ export interface LaunchTokenOptions {
   acceptQuery?: boolean;
   /** Name of the parameter. Default `token`. */
   param?: string;
+}
+
+/** A storage that never forgets what this page wrote: a write or a removal the browser refuses is held in memory and read from there. */
+function holding(store: StorageLike | null): StorageLike {
+  const held = new Map<string, string | null>();
+  return {
+    getItem: (key) => (held.has(key) ? (held.get(key) as string | null) : safeGet(store, key)),
+    setItem: (key, value) => {
+      if (safeSet(store, key, value)) held.delete(key);
+      else held.set(key, value);
+    },
+    removeItem: (key) => {
+      safeRemove(store, key);
+      if (safeGet(store, key) === null) held.delete(key);
+      else held.set(key, null);
+    },
+  };
 }
 
 /**
@@ -71,8 +91,8 @@ export interface Session {
   readRefreshToken(): string | null;
   /**
    * Every refresh token this page can see, in both storages, without repeats: what a sign-out has to revoke on the server, since `clear()`
-   * removes both and only one of them is the one `readRefreshToken()` answers. A view started from a launch address does not list the saved
-   * login of the browser: it is not its own to revoke.
+   * removes both and only one of them is the one `readRefreshToken()` answers. That includes the saved login of the browser in a view started from a
+   * launch address: signing out there removes it, so it has to be revoked too.
    */
   allRefreshTokens(): string[];
   /** Observable: true while there is an access token. Changes whenever this object stores or clears a token. */
@@ -81,7 +101,10 @@ export interface Session {
   saveLaunchToken(token: string): void;
   /** A login typed into this page. By default it lasts as long as the tab; `persist` keeps it across browser restarts. */
   saveLoginTokens(token: string, refreshToken?: string, persist?: boolean): void;
-  /** Replaces the access token wherever it lives (a silent refresh keeps a launch token a launch token). */
+  /**
+   * Replaces the access token wherever it lives (a silent refresh keeps a launch token a launch token). Nothing is written when the session was
+   * closed, or replaced by another login, since `readRefreshToken()` lent the token the renewal was asked with.
+   */
   replaceToken(token: string, refreshToken?: string): void;
   clear(): void;
   /** The Authorization header for the current session, merged into `extra`; no header when signed out. */
@@ -96,7 +119,12 @@ export interface Session {
 export function createSession(options: SessionOptions = {}): Session {
   const tokenKey = options.tokenKey ?? DEFAULT_TOKEN_KEY;
   const refreshTokenKey = options.refreshTokenKey ?? DEFAULT_REFRESH_TOKEN_KEY;
-  const stores: SessionStores = options.stores ?? { local: browserStorage('localStorage'), session: browserStorage('sessionStorage') };
+  const given: SessionStores = options.stores ?? { local: browserStorage('localStorage'), session: browserStorage('sessionStorage') };
+  const stores = { local: holding(given.local), session: holding(given.session) };
+  // The number of the session: it changes with every sign-in and sign-out of this object.
+  let generation = 0;
+  // The refresh token last lent to a caller, with the number of the session it belonged to.
+  let lent: { generation: number; token: string | null } | null = null;
 
   // Set while the token of this tab came from a launch address: that view must never renew itself with the refresh token of an earlier login.
   const launchMarkerKey = `${tokenKey}.launch`;
@@ -104,9 +132,15 @@ export function createSession(options: SessionOptions = {}): Session {
     safeSet(stores.session, launchMarkerKey, '1');
     safeRemove(stores.session, refreshTokenKey);
   };
-  const readRefreshToken = (): string | null => (safeGet(stores.session, launchMarkerKey) !== null
+  const storedRefreshToken = (): string | null => (safeGet(stores.session, launchMarkerKey) !== null
     ? safeGet(stores.session, refreshTokenKey)
     : safeGet(stores.session, refreshTokenKey) ?? safeGet(stores.local, refreshTokenKey));
+
+  const readRefreshToken = (): string | null => {
+    const token = storedRefreshToken();
+    lent = { generation, token };
+    return token;
+  };
 
   const readToken = (): string | null => safeGet(stores.session, tokenKey) ?? safeGet(stores.local, tokenKey);
   const signedIn = createStore<boolean>(readToken() !== null);
@@ -119,11 +153,12 @@ export function createSession(options: SessionOptions = {}): Session {
     readRefreshToken,
     allRefreshTokens() {
       const own = safeGet(stores.session, refreshTokenKey);
-      const saved = safeGet(stores.session, launchMarkerKey) === null ? safeGet(stores.local, refreshTokenKey) : null;
+      const saved = safeGet(stores.local, refreshTokenKey);
       return [...new Set([own, saved].filter((token): token is string => token !== null && token !== ''))];
     },
     signedIn: { get: signedIn.get, subscribe: signedIn.subscribe },
     saveLaunchToken(token) {
+      generation += 1;
       safeSet(stores.session, tokenKey, token);
       markLaunch();
       refreshState();
@@ -131,23 +166,29 @@ export function createSession(options: SessionOptions = {}): Session {
     saveLoginTokens(token, refreshToken, persist = false) {
       const keep = persist ? stores.local : stores.session;
       const drop = persist ? stores.session : stores.local;
+      generation += 1;
       safeRemove(stores.session, launchMarkerKey);
+      // The refresh token of whoever was signed in before never stays with the new login.
+      safeRemove(stores.session, refreshTokenKey);
+      safeRemove(stores.local, refreshTokenKey);
       // A new login replaces whatever a launch address or an earlier login left in the other storage.
       safeRemove(drop, tokenKey);
       safeSet(keep, tokenKey, token);
-      if (typeof refreshToken === 'string') {
-        safeSet(keep, refreshTokenKey, refreshToken);
-        safeRemove(drop, refreshTokenKey);
-      }
+      if (typeof refreshToken === 'string') safeSet(keep, refreshTokenKey, refreshToken);
       refreshState();
     },
     replaceToken(token, refreshToken) {
+      // signed out (here or in another tab), or no longer the session the renewal was asked for
+      if (readToken() === null) return;
+      if (lent !== null && (lent.generation !== generation || lent.token !== storedRefreshToken())) return;
+      lent = null;
       const target = safeGet(stores.session, tokenKey) !== null ? stores.session : stores.local;
       safeSet(target, tokenKey, token);
       if (typeof refreshToken === 'string') safeSet(target, refreshTokenKey, refreshToken);
       refreshState();
     },
     clear() {
+      generation += 1;
       safeRemove(stores.session, launchMarkerKey);
       for (const store of [stores.session, stores.local]) {
         safeRemove(store, tokenKey);
@@ -162,6 +203,7 @@ export function createSession(options: SessionOptions = {}): Session {
     adoptLaunchToken(href, launchOptions) {
       const found = extractLaunchToken(href, launchOptions);
       if (!found) return null;
+      generation += 1;
       safeSet(stores.session, tokenKey, found.token);
       markLaunch();
       refreshState();

@@ -138,8 +138,9 @@ describe('createSession', () => {
     };
     const auth = createSession({ stores: { local: broken, session: null } });
     expect(() => auth.saveLoginTokens('a', 'b', true)).not.toThrow();
-    expect(auth.readToken()).toBeNull();
+    expect(auth.readToken()).toBe('a'); // refused by the storage: held in memory for this page
     expect(() => auth.clear()).not.toThrow();
+    expect(auth.readToken()).toBeNull();
   });
 
   it('starts signed in when the storage already holds a token', () => {
@@ -160,10 +161,10 @@ describe('allRefreshTokens', () => {
     expect(auth.allRefreshTokens()).toEqual([]);
   });
 
-  it('leaves the saved login alone in a view started from a launch address', () => {
+  it('lists the saved login too in a view started from a launch address, because signing out there removes it', () => {
     const local = createMemoryStorage({ hydra_refresh_token: 'saved' });
     const auth = createSession({ stores: { local, session: createMemoryStorage() } });
     auth.saveLaunchToken('launch.jwt');
-    expect(auth.allRefreshTokens()).toEqual([]);
+    expect(auth.allRefreshTokens()).toEqual(['saved']);
   });
 });

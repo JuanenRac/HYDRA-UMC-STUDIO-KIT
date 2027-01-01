@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honesty check - what actually runs today:** the session, the HTTP client, the address resolution, the connection-history parsers, the local preferences, the recent list, the tours and the texts are real and tested (183 tests passing), always against fakes of `fetch` and of the storage: nothing has run inside a real browser or against a real HYDRA-UMC-SERVER yet. HYDRA-UMC-STUDIO does not consume the kit yet, so no screen of any client uses it today. The guided tours are new code: no client has a tour to replace. See `CHANGELOG.md` for exactly what has shipped so far.
+**Honesty check - what actually runs today:** the session, the HTTP client, the address resolution, the connection-history parsers, the local preferences, the recent list, the tours and the texts are real and tested (183 tests passing), always against fakes of `fetch` and of the storage: these tests never run inside a real browser or against a real HYDRA-UMC-SERVER. HYDRA-UMC-STUDIO uses the kit for its sign-in session, addresses, connection history, local preferences and guided tours. See `CHANGELOG.md` for exactly what has shipped so far.
 
 ---
 
@@ -75,11 +75,11 @@ Each line is one part of this repository and the light says how far it is today.
 * 🧭 **Tours:** the state of a guided tour and which ones were seen; a tour never starts by itself unless the application asks, and it is offered again when its version is raised.
 * 🌍 **Eight languages:** the errors, the tour buttons and the names of the sign-in events in en, es, de, fr, it, ja, zh and pt (European Portuguese).
 
-The kit draws nothing: a React client binds any of its stores with `useSyncExternalStore(store.subscribe, store.get)`. HYDRA-UMC-STUDIO is the first client meant to use it and does not consume it yet; `docs/MIGRATION.md` lists what it replaces and how each step is checked.
+The kit draws nothing: a React client binds any of its stores with `useSyncExternalStore(store.subscribe, store.get)`. HYDRA-UMC-STUDIO is the first client that uses it; `docs/MIGRATION.md` lists what it replaces and how each step is checked.
 
 ## 🧩 Role in HYDRA-UMC
 
-**HYDRA-UMC-STUDIO-KIT** is the code that the web clients of the family would otherwise copy from one another: the sign-in session, the HTTP client, the connection history, the local preferences and the guided tours, as a TypeScript package with no framework and no runtime dependencies. HYDRA-UMC-STUDIO is the first client meant to use it and does not consume it yet.
+**HYDRA-UMC-STUDIO-KIT** is the code that the web clients of the family would otherwise copy from one another: the sign-in session, the HTTP client, the connection history, the local preferences and the guided tours, as a TypeScript package with no framework and no runtime dependencies. HYDRA-UMC-STUDIO uses it for its sign-in session, addresses, connection history, local preferences and guided tours.
 
 > **Platform:** where this README says CM5, it means the pilot bench that runs today; the target platform of HYDRA-UMC is an NVIDIA Jetson Orin NX 16 GB, a design that has not been built or tested.
 
@@ -191,7 +191,7 @@ This README and the documents of the repository exist in eight languages: Englis
 This project is part of the HYDRA-UMC robotics ecosystem by the same author (JuanenRac / Electro Hobby 3D). Worth knowing about, since a request might actually be about one of these rather than this repository.
 
 **Directly Related**
-- **[HYDRA-UMC-STUDIO](https://github.com/JuanenRac/HYDRA-UMC-STUDIO)** — web control dashboard with real-time multi-robot 3D visualization — the first client meant to consume this kit (not yet).
+- **[HYDRA-UMC-STUDIO](https://github.com/JuanenRac/HYDRA-UMC-STUDIO)** — web control dashboard with real-time multi-robot 3D visualization — the first client of this kit.
 - **[HYDRA-UMC-SERVER](https://github.com/JuanenRac/HYDRA-UMC-SERVER)** — the headless backend (REST/WebSocket) the HTTP client and the connection-history reads are written for.
 
 **Also Part of the Ecosystem**

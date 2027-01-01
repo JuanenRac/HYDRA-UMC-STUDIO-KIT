@@ -50,6 +50,12 @@ echo       Building v%HYDRA_UMC_VERSION_BUILT% (building never changes the versi
 echo.
 echo.
 call npm ci
+if errorlevel 1 (
+  echo.
+  echo DEPENDENCIES COULD NOT BE INSTALLED.
+  %KEEP_OPEN%
+  exit /b 1
+)
 
 echo ========================================
 echo  Running the real test suite (vitest)...
@@ -66,6 +72,12 @@ echo ========================================
 echo  Compiling HYDRA-UMC-STUDIO-KIT (Prod Mode)
 echo ========================================
 call npm run build
+if errorlevel 1 (
+  echo.
+  echo BUILD FAILED.
+  %KEEP_OPEN%
+  exit /b 1
+)
 echo.
 echo Build complete! Output in dist/
 echo Built v%HYDRA_UMC_VERSION_BUILT%. Building never changes the version; to raise it run: python tools\hydra_project_tool.py bump
